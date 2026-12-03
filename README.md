@@ -49,9 +49,35 @@ EM20-DK 热模型单次调用中位数（P50）。网络推理和包含输入处
 
 支持 **8 路视频、4 个自然语言告警任务**。历史满载测试采用 2 台实体摄像头和 6 路 RTSP 回放，4 个疑似送件任务，InternVL 使用 Flash 64 配置。约 61 分钟内 305 次 HTTP 查询均成功；整机 CPU 峰值 58%（八核归一化），服务内存峰值 3.38 GiB（含缓存），NPU 驱动内存峰值 1.93 GiB。普通版 256 配置另行补测 8 路加 4 任务，服务关联媒体 DMA 采样峰值 144 MiB。
 
+## 部署前核对板端版本
+
+**实测基线（2026-12-03）**：TopsFuture EA6530 / EM20-DK。首次部署或更换系统镜像后，请在目标板上核对下表。其他 SDK、固件组合的兼容性尚未验证，升级或降级后建议先用一路摄像头完成冒烟测试，再启用多路任务。
+
+| 核对项 | 实测值 | 板端查询命令 |
+| --- | --- | --- |
+| 板端 SDK | TACO 2.0.0，已安装 `taco-sdk` 2.0.0 | `tps-version`、`dpkg-query -W taco-sdk` |
+| 固件镜像标识 | `tps-firmware-1.7.1` | `cat /etc/sdk_version` |
+| 已安装固件 Debian 包 | `tps-firmware` **1.7.0.c** | `dpkg-query -W tps-firmware` |
+| 系统 / 内核 / 架构 | Ubuntu 24.04 LTS，`6.6.0-tps` 构建 #2，riscv64 | `cat /etc/os-release`、`uname -srvmo` |
+| 引导程序 | U-Boot 2020.01，构建于 2026-08-14 11:45:23 UTC | `tps-version` |
+| NPU 用户态库 | `libviplite-9200o` 2.0.0 | `dpkg-query -W libviplite-9200o` |
+| 媒体组件 | FFmpeg 4.3.2-2.0.0，OpenCV 4.5.4-2.0.0 | `tps-version` |
+
+**为什么有两个固件版本？** 同一台已验证设备的镜像标识为 **1.7.1**，包管理器记录为 **1.7.0.c**。请分别按表中命令核对；仅凭其中一个数字无法判断是否需要刷机。板端 SDK 版本也不能用作主机端模型转换工具的版本号。
+
+同版号下如需进一步核对，可比较实际启动镜像和 InternVL 推理库的 SHA-256：
+
+```sh
+sha256sum /boot/firmware/kernel.itb /usr/local/lib/libacuityllm_rt.so
+# 11e8b5016340c0f04faf0d521a30de1779921bf04d99a5bc3159d06bcc3f0376  /boot/firmware/kernel.itb
+# 5e0feee8acc259eca6ea96e1bab24c889984ad1b71fc544b5f87731dc3ecb3d1  /usr/local/lib/libacuityllm_rt.so
+```
+
+**版本不同时怎样验证？** 完成下方启动检查后，接入一路摄像头，确认实时预览和新事件入库；用文字和参考图各找回一个已知事件；创建“有人进入画面时提醒我”并实际触发一次，确认告警和短片均可打开。这些检查覆盖视频链路、CLIP 检索和自然语言任务的执行。
+
 ## 板端启动
 
-需要配有 EA6530 NPU 和媒体运行时的 EM20-DK、Python 3、NumPy、Pillow，以及板端 FFmpeg、FFprobe。将源码放入开发板的 /opt/ea6530-semantic-demo，并从模型提供方取得下列板端转换包。
+需要配有 EA6530 NPU 和媒体运行时的 EM20-DK、Python 3、NumPy、Pillow，以及板端 FFmpeg、FFprobe。将源码放入开发板的 /opt/ea6530-semantic-demo，并从[本仓库 Releases](https://github.com/another-solution-lab/ea6530-vision-agent/releases) 下载下列板端转换包。
 
 | 项目内目录 | 配套文件 |
 | --- | --- |

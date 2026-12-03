@@ -1,0 +1,41 @@
+const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+(async()=>{
+ const out=path.resolve(process.argv[2]||'artifacts/private/live-search');await fs.mkdir(out,{recursive:true});
+ const browser=await chromium.launch({channel:'chrome'}),page=await browser.newPage({viewport:{width:1440,height:1000},timezoneId:'Asia/Shanghai'});
+ const result={errors:[],media_responses:[]};
+ page.on('pageerror',e=>result.errors.push(e.message));
+ page.on('response',r=>{if(new URL(r.url()).pathname.endsWith('.mp4'))result.media_responses.push({status:r.status(),range:r.headers()['content-range']});});
+ try{
+  const base='http://192.0.2.105:8765';
+  await page.goto(base+'/#search');await page.locator('.event-card').first().waitFor();
+  await page.fill('#query','穿黑色衣服且戴帽子的人');await page.click('#searchSubmit');
+  await page.locator('#rankingLabel').getByText('已找到相关事件',{exact:true}).waitFor();
+  assert.equal(await page.locator('.event-card').count(),20);
+  await page.evaluate(()=>{window.firstResult=document.querySelector('.event-card');});
+  await page.click('#searchMore');await page.waitForFunction(()=>document.querySelectorAll('.event-card').length===30);
+  assert.ok(await page.locator('.event-card').first().evaluate(n=>n===window.firstResult));
+  result.text_results=30;result.stable_first_card=true;
+  await page.locator('.event-card').first().click();
+  const video=page.locator('#eventDialog video');await video.waitFor();
+  await video.evaluate(async v=>{v.muted=true;await v.play();});
+  await page.waitForFunction(()=>{const v=document.querySelector('#eventDialog video');return v&&v.readyState>=2&&v.currentTime>.1;});
+  result.event_video=await video.evaluate(v=>({ready:v.readyState,width:v.videoWidth,height:v.videoHeight,currentTime:v.currentTime}));
+  await page.locator('[data-close=eventDialog]').click();
+  const status=await(await page.request.get(base+'/api/status')).json();
+  const event=status.events[5]||status.events[0];
+  const image=await(await page.request.get(base+event.image)).body();
+  await page.click('[data-mode=image]');
+  await page.locator('#reference').setInputFiles({name:'reference.jpg',mimeType:'image/jpeg',buffer:image});
+  const start=Date.now();
+  const reply=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/upload-image');
+  await page.click('#searchSubmit');const payload=await(await reply).json();
+  await page.locator('#rankingLabel').getByText('已找到相似画面',{exact:true}).waitFor();
+  await page.waitForFunction(()=>{const i=document.querySelector('.event-card img');return i&&i.complete&&i.naturalWidth>0;});
+  result.image_first_usable_ms=Date.now()-start;result.image_method=payload.ranking.method;
+  assert.equal(payload.ranking.method,'clip_similarity');assert.equal(payload.ranking.state,'completed');
+  assert.equal(await page.locator('.event-card').count(),20);
+  await page.screenshot({path:path.join(out,'image-search.png'),fullPage:true});
+  assert.ok(result.media_responses.some(r=>r.status===206));assert.deepEqual(result.errors,[]);
+ }finally{await fs.writeFile(path.join(out,'evidence.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

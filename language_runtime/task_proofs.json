@@ -1,0 +1,110 @@
+{
+  "model_sha256": "7096e5f602036a29bbc5ffd7aa0a7475963b46334160f5d3deac867264c26eec",
+  "verified_file_stats": {
+    "config.json": [
+      45826,
+      267724,
+      726,
+      1795486857000000000,
+      1795662029485476199
+    ],
+    "engine.json": [
+      45826,
+      267722,
+      162370,
+      1795489583000000000,
+      1795662029493476227
+    ],
+    "generation_config.json": [
+      45826,
+      267727,
+      239,
+      1795486858000000000,
+      1795662029493476227
+    ],
+    "merges.txt": [
+      45826,
+      267719,
+      1671853,
+      1795486863000000000,
+      1795662029493476227
+    ],
+    "qwen3.alm": [
+      45826,
+      267720,
+      3180544000,
+      1795489580000000000,
+      1795662029493476227
+    ],
+    "tokenizer.json": [
+      45826,
+      267723,
+      11422654,
+      1795486860000000000,
+      1795662029493476227
+    ],
+    "tokenizer_config.json": [
+      45826,
+      267726,
+      9732,
+      1795486859000000000,
+      1795662029493476227
+    ],
+    "vocab.json": [
+      45826,
+      267725,
+      2776833,
+      1795486862000000000,
+      1795662029493476227
+    ]
+  },
+  "prompt_sha256": "48a01ba171fdf8170c566a53a150cd5aa70395833151c2e01ffc43f141c245b1",
+  "results": {
+    "帮我看一下如果有快递到了提醒我": {
+      "model": "Qwen3-0.6B",
+      "mode": "ea6530_npu",
+      "executed": true,
+      "outputs": [
+        "1"
+      ],
+      "generate_ex_rc": 0,
+      "prepare_rc": 0,
+      "backend": "viplite",
+      "callback_chunks": 2,
+      "first_chunk_ms": 259.9,
+      "load_ms": 15607.8,
+      "inference_ms": 472.7,
+      "queue_ms": 3.5,
+      "total_ms": 18450.2,
+      "original": "帮我看一下如果有快递到了提醒我",
+      "proposed_tool": "create_parcel_task",
+      "parser": "qwen",
+      "prompt_context": "",
+      "tool_schema": "parcel_tool_v1",
+      "cache_hit": false
+    },
+    "有人手拿箱子时提醒我": {
+      "model": "Qwen3-0.6B",
+      "mode": "ea6530_npu",
+      "executed": true,
+      "outputs": [
+        "1"
+      ],
+      "generate_ex_rc": 0,
+      "prepare_rc": 0,
+      "backend": "viplite",
+      "callback_chunks": 2,
+      "first_chunk_ms": 263.5,
+      "load_ms": 15752.5,
+      "inference_ms": 478.1,
+      "queue_ms": 1.6,
+      "total_ms": 18598.1,
+      "original": "有人手拿箱子时提醒我",
+      "proposed_tool": "create_parcel_task",
+      "parser": "qwen",
+      "prompt_context": "",
+      "tool_schema": "parcel_tool_v1",
+      "cache_hit": false
+    }
+  }
+}

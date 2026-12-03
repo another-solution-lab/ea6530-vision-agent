@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#FAFAF8" />
+    <title>EA6530 视频工作台</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="side">
+        <a
+          href="#cameras"
+          class="identity"
+          aria-label="EA6530 视频工作台"
+          ><b class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024" role="img" aria-label="另一种解 Lab 母标 直角标准版">
+  <rect width="100" height="100" fill="#002FA7"/>
+  <g transform="translate(50 50) scale(0.84) translate(-49 -47)">
+    <g transform="rotate(-30 50 50)">
+      <path d="M 8 50 A 42 22 0 0 0 92 50" fill="none" stroke="#FAFAF8" stroke-width="8.5" stroke-linecap="round"/>
+    </g>
+    <circle cx="44" cy="45" r="13.5" fill="#FAFAF8"/>
+    <circle cx="64" cy="21" r="7.5" fill="#67E8F9"/>
+  </g>
+</svg></b><strong>EA6530</strong><span>视频工作台</span></a
+        >
+        <nav aria-label="主导航">
+          <a href="#cameras" data-page="cameras" aria-current="page"
+            ><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v13H3z M8 21h8 M12 18v3"/></svg>实时预览</a
+          >
+          <a href="#search" data-page="search"
+            ><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></svg>文/图搜</a
+          >
+          <a href="#tasks" data-page="tasks"
+            ><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4z M8 12l3 3 5-6"/></svg>检测任务</a
+          >
+          <a href="#logs" data-page="logs"
+            ><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3z M6 9l3 3-3 3 M12 15h5"/></svg>日志</a
+          >
+          <a href="#settings" data-page="settings"
+            ><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h5m4 0h7 M4 12h10m4 0h2 M4 18h2m4 0h10 M9 4v4m5 2v4m-7 2v4"/></svg>设置</a
+          >
+        </nav>
+      </aside>
+      <main>
+        <p class="message" id="startupNotice" role="status" hidden></p>
+        <p class="message error" id="deviceError" role="status" hidden></p>
+        <section id="cameras" class="page">
+          <div class="pagehead">
+            <div>
+              <h1>实时预览</h1>
+              <p id="cameraCounts">等待摄像头状态</p>
+            </div>
+            <button type="button" class="primary" id="addCamera">
+              <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14 M5 12h14"/></svg> 添加摄像头
+            </button>
+          </div>
+          <div class="grid-tools">
+            <label for="gridColumns">画面布局</label>
+            <select id="gridColumns">
+              <option value="auto">自动布局</option>
+              <option value="1">单列</option>
+              <option value="2">双列</option>
+              <option value="4">四列</option>
+            </select>
+          </div>
+          <div id="cameraGrid" class="camera-grid"></div>
+        </section>
+        <section id="search" class="page" hidden>
+          <div class="pagehead">
+            <div>
+              <h1>文/图搜</h1>
+              <p>输入画面描述或上传参考图，查找摄像头记录的事件。</p>
+            </div>
+          </div>
+          <form class="panel search-form" id="searchForm">
+            <div class="modes" aria-label="搜索方式">
+              <button
+                type="button"
+                class="selected"
+                data-mode="text"
+                aria-pressed="true"
+              >
+                文字搜索</button
+              ><button type="button" data-mode="image" aria-pressed="false">
+                图片搜索
+              </button>
+            </div>
+            <div id="textInput">
+              <label for="query">画面描述</label
+              ><input
+                id="query"
+                type="search"
+                maxlength="300"
+                placeholder="例如：穿黑色外套的人拿着纸箱"
+              />
+            </div>
+            <div id="imageInput" hidden>
+              <label for="reference">参考图片</label
+              ><input
+                id="reference"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+              />
+              <p class="setup-hint">选择清晰图片，可框选主体减少背景干扰，并结合时间范围缩小结果。</p>
+              <div id="filePreview" hidden>
+                <img id="referenceThumb" alt="上传的参考图片" /><span
+                  id="fileName"
+                ></span>
+                <button type="button" class="link-button" id="selectReferenceTarget">框选目标</button>
+                <button type="button" class="link-button" id="resetReferenceTarget" hidden>使用整张图</button>
+                <button type="button" class="link-button" id="removeReference">移除图片</button>
+              </div>
+            </div>
+            <div class="search-examples" id="searchExamples" aria-label="常用搜索示例">
+              <span>试试</span>
+              <button type="button" data-search-example="穿黑色上衣的人">穿黑色上衣的人</button>
+              <button type="button" data-search-example="背包的人">背包的人</button>
+              <button type="button" data-search-example="有狗出现的画面">有狗出现的画面</button>
+            </div>
+            <div class="search-actions">
+              <div class="search-period">
+                <label for="searchRange">时间范围</label>
+                <select id="searchRange">
+                  <option value="all">全部时间</option>
+                  <option value="today">今天</option>
+                  <option value="week">一周内</option>
+                  <option value="month">一个月内（近30天）</option>
+                  <option value="custom">自定义</option>
+                </select>
+              </div>
+              <div id="customDateRange" hidden>
+                <div><label for="searchStartDate">开始日期</label><input type="date" id="searchStartDate" /></div>
+                <div><label for="searchEndDate">结束日期（含当天）</label><input type="date" id="searchEndDate" /></div>
+              </div>
+              <button class="primary" id="searchSubmit">搜索事件</button>
+              <button type="button" class="secondary" id="cancelSearch" hidden>取消搜索</button>
+            </div>
+            <p id="searchRangeNotice" class="message muted" role="status" hidden>时间范围已更改，点击“搜索事件”查看结果。</p>
+            <p class="message" id="searchFeedback" role="status" hidden></p>
+            <p class="setup-hint" id="searchCompleteness" hidden>部分近期事件仍在整理属性，当前结果可能尚未包含全部匹配画面。</p>
+            <p class="message error" id="searchMessage" role="alert"></p>
+          </form>
+          <section class="panel ranking-progress" id="rankingStatus" aria-labelledby="rankingLabel" hidden>
+            <div class="ranking-heading">
+              <h2 id="rankingLabel" aria-live="polite">正在按相关度排序</h2>
+              <div class="ranking-actions">
+                <strong id="rankingPercent" aria-hidden="true"></strong>
+                <button type="button" class="secondary" id="startDeepSearch" hidden aria-describedby="deepSearchHint">没找到？深度搜索</button>
+                <button type="button" class="secondary" id="pauseDeepSearch" hidden>暂停查找</button>
+                <button type="button" class="secondary" id="searchMore" hidden>检索更多</button>
+              </div>
+            </div>
+            <progress id="rankingBar" max="100" aria-labelledby="rankingLabel"></progress>
+            <p class="muted" id="rankingCounts" hidden></p>
+            <p class="message error" id="rankingMessage" role="status"></p>
+            <p class="setup-hint" id="deepSearchHint" hidden>在当前时间和摄像头范围内查找更多画面，优先查找尚未展示的事件，每轮10个。耗时较长、占用板端算力，可能影响实时检测响应；模型仍可能误判或漏选。</p>
+            <p class="setup-hint" id="deepSearchContext" hidden></p>
+          </section>
+          <div id="deepResultTabs" class="modes deep-result-tabs" role="group" aria-label="搜索结果类型" hidden>
+            <button type="button" id="deepQuickResults" aria-pressed="false">快速结果</button>
+            <button type="button" id="deepMatchedResults" aria-pressed="true">深度结果</button>
+          </div>
+          <div class="sectionhead">
+            <h2 id="resultsTitle">最近事件</h2>
+            <span id="resultsCount"></span>
+            <label class="recent-limit" id="recentLimitControl">
+              显示条数
+              <input id="recentLimit" type="number" min="1" max="200" step="1"
+                value="20" inputmode="numeric" required title="可输入 1 至 200 的整数" />
+            </label>
+            <button type="button" id="clearSearch" class="link-button" hidden>
+              返回最近事件
+            </button>
+          </div>
+          <div id="eventGrid" class="event-grid"></div>
+          <details id="deepUncertain" class="panel deep-uncertain" hidden>
+            <summary id="deepUncertainSummary">待确认画面</summary>
+            <p class="setup-hint">这些画面的细节不足，尚不能确认满足全部描述，未计入匹配结果。可查看原图或关联短片。</p>
+            <div id="deepUncertainGrid" class="event-grid"></div>
+          </details>
+        </section>
+        <section id="tasks" class="page" hidden>
+          <div class="pagehead">
+            <div>
+              <h1>检测任务</h1>
+              <p>
+                选择摄像头并设置提醒条件，在告警列表查看命中画面。
+              </p>
+            </div>
+          </div>
+          <div class="task-layout">
+            <div class="task-main">
+              <div class="panel chat">
+                <div class="panel-head">
+                  <h2>创建任务</h2>
+                  <span class="chip" id="taskAgentModel" hidden></span>
+                </div>
+                <p id="taskAgentDescription" class="setup-hint" hidden></p>
+                <div
+                  class="chat-list"
+                  id="chatList"
+                  role="log"
+                  aria-live="polite"
+                >
+                  <div class="bubble assistant">
+                    <small>任务助手</small>
+                    <p>选择摄像头，告诉我看到什么时提醒你。</p>
+                  </div>
+                </div>
+                <form id="taskForm">
+                  <label for="taskCamera">摄像头</label
+                  ><select id="taskCamera"></select
+                  ><div class="task-templates" id="taskTemplates" aria-label="常见检测场景">
+                    <button type="button" data-task-example="有人进入画面时提醒我">人物进入</button>
+                    <button type="button" data-task-example="如果有人送快递进来提醒我">快递到访</button>
+                    <button type="button" data-task-example="有人在区域内停留30秒时提醒我">人员停留</button>
+                    <button type="button" data-task-example="车辆进入区域时提醒我">车辆进入</button>
+                    <button type="button" data-task-example="车辆在区域内停放60秒时提醒我">车辆占位</button>
+                    <button type="button" data-task-example="猫或狗进入区域时提醒我">宠物进入</button>
+                    <button type="button" data-task-example="背包留在区域内10秒时提醒我">物品留置</button>
+                    <button type="button" data-task-example="区域内的背包被拿走3秒时提醒我">物品取走</button>
+                  </div><label for="taskText">任务指令</label
+                  ><textarea
+                    id="taskText"
+                    rows="3"
+                    maxlength="300"
+                    placeholder="例如：有人穿红色上衣经过时提醒我"
+                  ></textarea>
+                  <details id="taskRegion">
+                    <summary>检测区域 · <span id="taskRegionLabel">整个画面</span></summary>
+                    <p class="setup-hint">可拖动圈选关注的位置。物品留置或取走建议圈选小范围；未圈选时检测整个画面。</p>
+                    <div id="taskRegionFrame" class="task-region-frame"><img id="taskRegionImage" alt="当前摄像头画面，可拖动选择检测区域" draggable="false"><div id="taskRegionBox" hidden></div></div>
+                    <button id="taskRegionRefresh" type="button" class="link-button">刷新画面</button>
+                    <button id="taskRegionClear" type="button" class="link-button">恢复整个画面</button>
+                    <p id="taskRegionMessage" class="message" role="status"></p>
+                  </details>
+                  <div class="chat-actions">
+                    <button type="button" class="link-button" id="fillExample">
+                      填入示例</button
+                    ><button id="submitTask" class="primary">创建任务</button>
+                  </div>
+                  <p id="taskMessage" class="message error" role="status"></p>
+                </form>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <h2>任务列表</h2>
+                  <small id="taskCapacity"></small>
+                </div>
+                <div id="taskStatus"></div>
+              </div>
+            </div>
+            <section class="panel task-alerts" aria-labelledby="taskAlertsTitle">
+              <div class="panel-head">
+                <h2 id="taskAlertsTitle">告警列表</h2>
+                <small>最新在前</small>
+              </div>
+              <ol id="taskAlertsList" aria-label="已触发的告警"></ol>
+              <p id="taskAlertsMessage" class="message" role="status" hidden></p>
+              <button type="button" id="loadMoreAlerts" class="link-button" hidden>加载更早告警</button>
+            </section>
+          </div>
+        </section>
+        <section id="logs" class="page" hidden>
+          <div class="pagehead">
+            <div>
+              <h1>日志</h1>
+              <p>按时间查看摄像头、事件检测和搜索记录。</p>
+            </div>
+          </div>
+          <div class="log-terminal">
+            <div class="terminal-tools">
+              <button type="button" id="moreLogs" hidden>查看更早记录</button>
+              <button
+                type="button"
+                id="logFollow"
+                class="toggle-control"
+                aria-pressed="true"
+              >
+                自动跟随
+              </button>
+            </div>
+            <p id="logMessage" role="status" hidden></p>
+            <div
+              id="logRows"
+              class="terminal-lines"
+              tabindex="0"
+              aria-label="运行日志输出"
+            ></div>
+          </div>
+        </section>
+        <section id="settings" class="page" hidden>
+          <div class="pagehead"><h1>设置</h1></div>
+          <div class="settings-layout">
+            <section class="panel settings-storage" aria-labelledby="storageTitle">
+              <div class="panel-head">
+                <h2 id="storageTitle">事件与告警存储</h2>
+                <button type="button" class="link-button" id="refreshStorage">刷新容量</button>
+              </div>
+              <p id="settingsLoadMessage" class="message error" role="status"></p>
+              <dl class="storage-values">
+                <div><dt>当前保存位置</dt><dd><code id="currentMediaPath">—</code></dd></div>
+                <div><dt>可用空间</dt><dd>
+                  <strong id="storageFree">—</strong><span id="storageTotal"></span>
+                </dd></div>
+              </dl>
+              <form id="storageForm">
+                <label for="mediaPath">媒体保存路径</label>
+                <div class="media-path-row">
+                  <input id="mediaPath" type="text" required spellcheck="false" autocomplete="off"
+                    autocapitalize="none" aria-describedby="mediaPathHint" placeholder="/mnt/storage/media" />
+                  <button id="browseMediaPath" type="button" class="secondary" aria-haspopup="dialog">选择路径</button>
+                </div>
+                <p class="muted" id="mediaPathHint">选择板端文件夹，或直接输入绝对路径。点击「保存路径」后，新图片和短片写入该目录，已有媒体保留在原位置。</p>
+                <button id="saveMediaPath" type="submit" class="primary" disabled>保存路径</button>
+                <p id="settingsSaveMessage" class="message" role="status"></p>
+              </form>
+            </section>
+            <section class="panel settings-release" aria-labelledby="releaseTitle">
+              <h2 id="releaseTitle">版本信息</h2>
+              <dl><div><dt>版本</dt><dd id="releaseVersion">—</dd></div>
+                <div><dt>制作团队</dt><dd id="releaseProducer">—</dd></div></dl>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+    <dialog id="directoryDialog" aria-labelledby="directoryTitle">
+      <div class="dialog-head"><h2 id="directoryTitle">选择板端文件夹</h2>
+        <button type="button" class="close" data-close="directoryDialog" aria-label="关闭">×</button></div>
+      <div class="directory-toolbar">
+        <button type="button" class="secondary" id="directoryUp">上一级</button>
+        <button type="button" class="secondary" id="directoryRoot">根目录 /</button>
+        <button type="button" class="secondary" id="directoryMounts">挂载目录 /mnt</button>
+        <button type="button" class="secondary" id="directorySaved">当前保存位置</button>
+      </div>
+      <p class="directory-location">浏览位置 <code id="directoryPath"></code></p>
+      <ul id="directoryList" aria-label="子目录"></ul>
+      <p class="message" id="directoryMessage" role="status"></p>
+      <button type="button" class="link-button" id="directoryRetry" hidden>重试</button>
+      <button type="button" class="link-button" id="directoryMore" hidden>加载更多文件夹</button>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" data-close="directoryDialog">取消</button>
+        <button type="button" class="primary" id="chooseDirectory" disabled>选择当前目录</button>
+      </div>
+    </dialog>
+    <dialog id="cameraDialog" aria-labelledby="setupTitle">
+      <form id="cameraForm">
+        <div class="dialog-head">
+          <div><h2 id="setupTitle">添加摄像头</h2><p id="setupStageText" class="setup-step">1 / 2 · 连接摄像头</p></div>
+          <button type="button" class="close" id="closeCameraSetup" aria-label="关闭">×</button>
+        </div>
+        <fieldset id="setupConnection">
+          <label for="deviceList">局域网摄像头</label>
+          <div class="device-list-row">
+            <select id="deviceList" required><option value="">请选择摄像头</option></select>
+            <button type="button" class="secondary" id="scanDevices">重新搜索</button>
+          </div>
+          <p id="discoveryStatus" class="message" role="status"></p>
+          <div class="camera-credentials">
+            <div><label for="onvifUser">摄像头账号</label><input id="onvifUser" maxlength="128" autocomplete="off" spellcheck="false" /></div>
+            <div><label for="onvifPassword">密码</label><input id="onvifPassword" type="password" maxlength="256" autocomplete="off" /></div>
+          </div>
+        </fieldset>
+        <fieldset id="setupPosition" hidden disabled>
+          <div class="setup-preview-head">
+            <strong>当前画面</strong>
+            <button type="button" class="secondary" id="refreshSetupPreview">刷新画面</button>
+          </div>
+          <img id="setupPreview" alt="所选摄像头的当前画面" />
+          <label for="cameraName">摄像头名称（必填）</label>
+          <input id="cameraName" maxlength="64" required autocomplete="off" aria-describedby="cameraNameHelp" />
+          <p id="cameraNameHelp" class="setup-hint">请写清楚摄像头的位置，例如「家门口」「一楼办公室过道」。</p>
+        </fieldset>
+        <p id="setupMessage" class="message" role="status"></p>
+        <div class="dialog-actions">
+          <button type="button" class="secondary" id="backCameraSetup" hidden>上一步</button>
+          <button type="submit" class="primary" id="checkCamera" disabled>检测</button>
+          <button type="submit" class="primary" id="saveCamera" hidden disabled>添加</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="eventDialog" class="event-dialog">
+      <div class="dialog-head">
+        <h2>事件详情</h2>
+        <button
+          type="button"
+          class="close"
+          data-close="eventDialog"
+          aria-label="关闭"
+        >
+          ×
+        </button>
+      </div>
+      <div id="eventDetail"></div>
+    </dialog>
+    <dialog
+      id="deleteCameraDialog"
+      aria-labelledby="deleteCameraTitle"
+      aria-describedby="deleteCameraImpact"
+    >
+      <div class="dialog-head"><h2 id="deleteCameraTitle">删除摄像头</h2></div>
+      <p id="deleteCameraImpact"></p>
+      <p id="deleteCameraError" class="message error" role="alert"></p>
+      <div class="dialog-actions">
+        <button
+          type="button"
+          id="deleteCameraCancel"
+          class="secondary"
+          data-close="deleteCameraDialog"
+          autofocus
+        >
+          取消
+        </button>
+        <button type="button" id="deleteCameraConfirm" class="danger">
+          删除摄像头
+        </button>
+      </div>
+    </dialog>
+    <dialog id="deleteDialog">
+      <div class="dialog-head">
+        <h2>删除检测任务</h2>
+        <button
+          type="button"
+          class="close"
+          data-close="deleteDialog"
+          aria-label="关闭"
+        >
+          ×
+        </button>
+      </div>
+      <p id="deletePrompt"></p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" data-close="deleteDialog">
+          取消</button
+        ><button id="confirmDelete" class="danger" type="button">
+          删除任务
+        </button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <aside id="eventAlerts" aria-live="polite" aria-label="新事件通知" hidden>
+      <div>
+        <strong id="alertTitle"></strong>
+        <p id="alertText"></p>
+      </div>
+      <button id="viewAlert" type="button" class="secondary">查看事件</button>
+      <button
+        id="dismissAlert"
+        type="button"
+        class="close"
+        aria-label="关闭本条提醒"
+      >
+        ×
+      </button>
+    </aside>
+    <dialog id="referenceTargetDialog" class="reference-target-dialog" aria-labelledby="referenceTargetTitle">
+      <div class="dialog-head"><h2 id="referenceTargetTitle">框选要查找的目标</h2><button type="button" class="close" data-close="referenceTargetDialog" aria-label="取消框选">×</button></div>
+      <p class="setup-hint">在图片上拖动框选，尽量包含完整主体。取消不会改变当前图片。</p>
+      <canvas id="referenceTargetCanvas" aria-label="拖动框选目标区域"></canvas>
+      <p id="referenceTargetMessage" role="status"></p>
+      <div class="dialog-actions"><button type="button" class="secondary" id="referenceTargetFull">选择整张图</button><button type="button" class="secondary" data-close="referenceTargetDialog">取消</button><button type="button" class="primary" id="applyReferenceTarget">使用所选区域</button></div>
+    </dialog>
+    <script defer src="/live-grid.js"></script>
+    <script defer src="/app.js"></script>
+  </body>
+</html>

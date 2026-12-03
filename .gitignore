@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+models/
+data/
+private/
+*.env
+.node_modules/
+node_modules/
+.venv/
+artifacts/private/

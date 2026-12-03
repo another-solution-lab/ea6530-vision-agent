@@ -1,65 +1,82 @@
-<p align="center"><img src="customization/tops-agent/assets/icon-192.png" width="72" alt="TopsAgent"></p>
-<h1 align="center">TopsAgent</h1>
-<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
-<p align="center">TopsAgent 是面向 EA6530 平台的基础 Harness，基于 DeepSeek Harness 0.2.2-rc.1。</p>
-<p align="center"><a href="#开始使用">开始使用</a> · <a href="#当前功能">当前功能</a> · <a href="#适用范围">适用范围</a> · <a href="https://docs.topsfuture.com/docs/1.7.0/em20dk_intro">开发板文档</a></p>
+# EA6530 Vision Agent
 
-通过浏览器处理代码、文件与任务，在右侧栏查看终端和硬件状态，围绕 EA6530 平台逐步扩展业务能力。
+用一句话或一张参考图找回摄像头记录的事件，也可以告诉设备「门口有人停留 10 秒时提醒我」。视频、索引和 AI 推理都在 TopsFuture EA6530 开发板本地处理。
 
-![开发板工作区实测界面](docs/images/workspace.png)
+## 一个事件怎样成为搜索结果或告警？
 
-## 当前功能
+假设有人抱着纸箱经过门口。摄像头开启事件检测后，这次经过就可以进入事件库。若已给门口摄像头创建「有人送快递进来提醒我」任务，同一事件还可以触发一条提醒。搜索和告警共用画面证据，单独启停告警任务不会关闭事件入库。
 
-| 能力 | 当前情况 |
-| --- | --- |
-| 对话与任务 | 标准模式，可配置模型服务，处理代码、文件与命令 |
-| 工作区 | 浏览、编辑文件，围绕会话工作区执行任务 |
-| 定时与提醒 | 保留标准模式的调度能力 |
-| 系统终端 | 右侧栏内嵌，支持普通账号和 root，使用当前系统密码 |
-| 性能监视器 | 每秒更新 CPU、内存、NPU、媒体、网络、存储，保留 60 秒趋势 |
-| 主题与手机 | 素白品牌蓝 / 石墨暗色，适配手机窄屏 |
-| 官方插件 | 上传 .topsagent 文件并校验发行清单；当前正式插件清单为空 |
-| 工作区沙箱 | Bubblewrap 实机验证，新会话默认 workspace-write，扩大权限沿用审批 |
-
-<table><tr><td width="65%"><img src="docs/images/performance.png" alt="每秒性能看板"></td><td width="35%"><img src="docs/images/mobile.png" alt="手机性能看板"></td></tr><tr><td>桌面性能看板</td><td>手机窄屏</td></tr></table>
-
-截图来自开发板实测。引擎休眠或驱动没有上报时显示无数据，媒体指标展示驱动上报的 FPS。
-
-## 适用范围
-
-| 适合 | 使用条件与边界 |
-| --- | --- |
-| EM20-DK 上的原型、演示和二次开发 | 已验证 Linux riscv64、Node.js 24.21.0，终端扩展对应 CPython 3.12 |
-| 单机的代码、脚本、文件和运维任务 | 模型推理由配置的模型服务提供 |
-| 基于板端工具扩展业务 | NPU 推理、视频分析等业务需要接入模型、SDK 或插件 |
-| 工作区内文件修改约束 | 当前沙箱允许宿主读取与网络访问，多租户、机密隔离和硬资源配额需要进一步适配 |
-
-当前开发配置使用测试期 Web 免登录入口，适合受控开发网络。对外服务时应结合部署环境配置访问控制，终端独立使用系统账号认证。
-
-## 开始使用
-
-推荐把下面的指令交给具备终端与 SSH 能力的 Agent，并提供开发板连接方式。
-
-```text
-请部署 TopsAgent 到我授权的 EA6530 EM20-DK 开发板。
-项目 https://github.com/another-solution-lab/TopsAgent
-先阅读 AGENTS.md 和 DEPLOY_WITH_AGENT.md，
-参考 https://docs.topsfuture.com/docs/1.7.0/em20dk_intro。
-核对板型、系统、网络与已有安装，准备依赖并部署当前版本，
-完成启动和功能验证，交付访问地址、验证结果与回滚位置。
-模型 API 凭证在目标设备本地配置。
+```mermaid
+flowchart TD
+  A[摄像头 RTSP] --> B[实时预览]
+  A --> C[运动检测 / 事件关键帧]
+  C --> D[Chinese-CLIP 图像特征]
+  C --> E[YOLO26s 目标与位置]
+  D --> F[(本地事件索引)]
+  E --> F
+  E --> G[InternVL 按需补充属性及携物关系]
+  G --> F
+  H[文字描述或参考图片] --> I[范围筛选与相关度匹配]
+  F --> I
+  I --> J[事件图片与关联短片]
+  K[自然语言任务] --> L[InternVL 解析提醒条件]
+  L --> M[校验目标、区域、时长并部署规则]
+  M --> N[持续观察与多帧判定]
+  C --> N
+  N --> O[告警与证据]
 ```
 
-准备可通过 SSH 访问的 EM20-DK 与可用的模型 API 服务。Agent 按目标环境完成部署，首次新板全流程需现场验收。[Agent 部署指南](DEPLOY_WITH_AGENT.md) · [EM20-DK 官方文档](https://docs.topsfuture.com/docs/1.7.0/em20dk_intro)
+| 用户操作 | 设备怎样处理 | 用户看到什么 |
+| --- | --- | --- |
+| 添加摄像头 | 局域网发现 → 验证账号与取流 → 确认画面 → 命名 | 预览、在线状态和事件检测开关 |
+| 搜「穿黑色上衣、背着包的人」 | 按摄像头和时间范围查询人物属性、目标和图文特征 | 首次快速返回最多 20 条，继续检索追加最多 10 条；按需深度搜索检查未展示候选 |
+| 上传参考图片 | 可框选主体，用 CLIP 比较参考图与事件关键帧 | 按外观相似度排序，可打开关联短片 |
+| 创建「有人停留 10 秒时提醒我」 | InternVL 解析指令，程序校验条件，在选定摄像头和区域累计多帧证据 | 任务列表显示运行状态，满足条件后在告警列表查看证据 |
+| 查看历史 | 按事件保存关键帧、短片和索引，可在设置中选择存储目录 | 既能找回画面，也无需保存全天录像 |
 
-## 开发与部署
+常用告警包括人员进入或停留、疑似送件、车辆进入或占位、宠物进入、物品留置或取走。疑似送件依据人与包装物的关联，画面本身无法确认配送身份。
 
-| 目录 | 用途 |
+## 模型与板端性能
+
+EM20-DK 热模型单次调用中位数（P50）。网络推理和包含输入处理的整次耗时分别列出。
+
+| 模型 | 用途 | 输入 | 网络 / 整次耗时 |
+| --- | --- | --- | --- |
+| Chinese-CLIP D-Extend A16W8 图像编码器 | 事件及参考图编码 | 224 × 224 | 40.2 / 98.2 ms |
+| 同版本文本编码器 | 搜索词及语义条件编码 | 52 token | 16.9 / 17.6 ms |
+| YOLO26s FP16 | 定位人、车、宠物和物品 | 640 × 640 | 22.9 / 144.3 ms |
+| InternVL3.5-1B 普通版 A16W8 | 任务解析、补属性及深度搜索 | 单图 448 × 448，256 视觉 token | 视觉问答 2.11 / 2.21 s |
+
+支持 **8 路视频、4 个自然语言告警任务**。历史满载测试采用 2 台实体摄像头和 6 路 RTSP 回放，4 个疑似送件任务，InternVL 使用 Flash 64 配置。约 61 分钟内 305 次 HTTP 查询均成功；整机 CPU 峰值 58%（八核归一化），服务内存峰值 3.38 GiB（含缓存），NPU 驱动内存峰值 1.93 GiB。普通版 256 配置另行补测 8 路加 4 任务，服务关联媒体 DMA 采样峰值 144 MiB。
+
+## 板端启动
+
+需要配有 EA6530 NPU 和媒体运行时的 EM20-DK、Python 3、NumPy、Pillow，以及板端 FFmpeg、FFprobe。将源码放入开发板的 /opt/ea6530-semantic-demo，并从模型提供方取得下列板端转换包。
+
+| 项目内目录 | 配套文件 |
 | --- | --- |
-| customization/tops-agent-core | 模式、插件、终端、性能页与沙箱源码 |
-| customization/tops-agent | 品牌、主题与移动端适配 |
-| deployment | 当前部署所需的锁定依赖、原生适配、服务模板和运行覆盖文件 |
+| models/clip-d-extend-a16w8/ | 图像与文本 .nb、vocab.txt、CNCLIP.sha256、assets/semantic-anchors.npz |
+| models/detector/ | yolo26s_dense_float16.nb |
+| models/internvl35/current/ | 普通版 256 的 .alm、引擎配置、分词器及 internvl-image-rv64 可执行文件 |
 
-更新至 2026-12-02。迁移上游或固件版本时重新验收，文件完整性可用 `sha256sum -c SHA256SUMS` 检查。
+```bash
+cd /opt/ea6530-semantic-demo
+export CLIP_BACKEND=ea6530-npu
+export CLIP_MODEL_DIR="$PWD/models/clip-d-extend-a16w8"
+export DEMO_VLM_MODEL_DIR="$PWD/models/internvl35/current"
+export EA_VLM_KEEP_WARM=1
+bash tools/start_board.sh --check-clip "$CLIP_MODEL_DIR" cnclip-d-extend-a16w8
+bash tools/start_board.sh --check-startup
+bash start.sh --host 0.0.0.0 --port 8765
+```
 
-第三方代码保留原许可，字体、图标与品牌素材来源见[第三方声明](customization/tops-agent/THIRD_PARTY_NOTICES.md)。
+同网段浏览器打开 `http://<开发板地址>:8765`。添加摄像头，待有人经过后，先在「文/图搜 → 最近事件」确认图片和短片，再用文字或参考图找回这一事件。历史向量和查询必须使用同版 CLIP；替换编码器后需要重建索引。
+
+## 源码入口
+
+| 想了解什么 | 从哪里读 |
+| --- | --- |
+| 页面与 HTTP API | [web](web/)、[server.py](server.py) |
+| 视频与事件入库 | [video_pipeline.py](video_pipeline.py)、[motion_index.py](motion_index.py)、[event_store.py](event_store.py) |
+| 搜索及属性补充 | [structured_engine](structured_engine/)、[search_ranking.py](search_ranking.py)、[deep_query.py](deep_query.py) |
+| 自然语言怎样成为规则 | [internvl_agent.py](internvl_agent.py)、[task_harness.py](task_harness.py)、[live_rules.py](live_rules.py) |

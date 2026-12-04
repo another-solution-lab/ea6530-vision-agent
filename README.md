@@ -77,6 +77,24 @@ sha256sum /boot/firmware/kernel.itb /usr/local/lib/libacuityllm_rt.so
 
 ## 板端启动
 
+### 首次安装
+
+在上表所列 SDK 环境中，以 root 在板端执行以下命令。需要能访问 GitHub。代码目录必须为新目录，安装器会从 Releases 获取三个模型包、校验 SHA-256、安装开机服务并等待模型就绪。下载缓存默认保存在 `/var/cache/ea6530-vision-agent`，中断后可复用。
+
+```bash
+set -e
+set -o pipefail
+cd /opt
+mkdir ea6530-semantic-demo
+cd ea6530-semantic-demo
+curl -fLsS --retry 3 https://codeload.github.com/another-solution-lab/ea6530-vision-agent/tar.gz/refs/heads/main | tar xz --strip-components=1
+bash install-board.sh
+```
+
+浏览器打开 `http://<板端地址>:8765`。首次安装使用空事件库，请在「实时预览」添加同网段的摄像头。服务日志可通过 `journalctl -u ea6530-semantic-demo -n 50` 查看。
+
+### 手动运行
+
 需要配有 EA6530 NPU 和媒体运行时的 EM20-DK、Python 3、NumPy、Pillow，以及板端 FFmpeg、FFprobe。将源码放入开发板的 /opt/ea6530-semantic-demo，并从[本仓库 Releases](https://github.com/another-solution-lab/ea6530-vision-agent/releases) 下载下列板端转换包。
 
 | 项目内目录 | 配套文件 |

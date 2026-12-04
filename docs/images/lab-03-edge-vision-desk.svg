@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="Another Solution Lab LAB-03 Edge Vision Desk Icon">
+  <rect width="100" height="100" rx="22" fill="#002FA7"/>
+  <!-- Precision optical eye silhouette -->
+  <path d="M17 56 Q46 28 75 56 Q46 84 17 56 Z" fill="none" stroke="#FAFAF8" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Semantic target core -->
+  <circle cx="46" cy="56" r="9.5" fill="#67E8F9"/>
+  <!-- Fixed Another Solution Lab birthmark star -->
+  <circle cx="77" cy="23" r="6.5" fill="#67E8F9"/>
+</svg>

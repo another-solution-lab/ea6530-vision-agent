@@ -1,6 +1,35 @@
-# EA6530 edge-vision-desk
+<p align="right">
+  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+</p>
 
-用一句话或一张参考图找回摄像头记录的事件，也可以告诉设备「门口有人停留 10 秒时提醒我」。视频、索引和 AI 推理都在 TopsFuture EA6530 开发板本地处理。
+<p align="center">
+  <img src="docs/images/lab-03-edge-vision-desk.svg" alt="Edge Vision Desk Logo" width="84" height="84" />
+</p>
+
+<p align="center">
+  <code>ANOTHER SOLUTION LAB // LAB-03 · BY HECTOR</code>
+</p>
+
+<h1 align="center">Edge Vision Desk · 边缘端视频语义检索与告警台</h1>
+
+<p align="center">
+  <strong>用一句话或一张参考图找回摄像头记录的事件，也可以直接告诉设备「门口有人停留 10 秒时提醒我」。</strong><br />
+  <sub>Local edge NPU video semantic search (text &amp; image) and natural-language alert workbench powered by CLIP + YOLO + VLM.</sub>
+</p>
+
+<p align="center">
+  <a href="#一个事件怎样成为搜索结果或告警">工作流与能力</a> ·
+  <a href="#模型与板端性能">实测性能</a> ·
+  <a href="#已验证硬件基线与部署前核对">实测基线</a> ·
+  <a href="#板端启动">快速部署</a> ·
+  <a href="#源码入口">源码入口</a>
+</p>
+
+---
+
+> **不做概念玩具 · 把人还给灵感。**
+>
+> 视频流处理、事件特征索引与多模型视觉推理全部在边缘 NPU 设备本地闭环完成，无需上传云端、无需保存冗余全天录像。实测并发稳定支持 **8 路视频流 + 4 路自然语言告警任务**。
 
 ## 一个事件怎样成为搜索结果或告警？
 
@@ -38,27 +67,27 @@ flowchart TD
 
 ## 模型与板端性能
 
-EM20-DK 热模型单次调用中位数（P50）。网络推理和包含输入处理的整次耗时分别列出。
+以下为当前边缘开发板（EM20-DK）热模型单次调用中位数（P50），网络推理和包含输入处理的整次耗时分别列出：
 
 | 模型 | 用途 | 输入 | 网络 / 整次耗时 |
 | --- | --- | --- | --- |
-| Chinese-CLIP D-Extend A16W8 图像编码器 | 事件及参考图编码 | 224 × 224 | 40.2 / 98.2 ms |
-| 同版本文本编码器 | 搜索词及语义条件编码 | 52 token | 16.9 / 17.6 ms |
-| YOLO26s FP16 | 定位人、车、宠物和物品 | 640 × 640 | 22.9 / 144.3 ms |
-| InternVL3.5-1B 普通版 A16W8 | 任务解析、补属性及深度搜索 | 单图 448 × 448，256 视觉 token | 视觉问答 2.11 / 2.21 s |
+| Chinese-CLIP D-Extend A16W8 图像编码器 | 事件及参考图编码 | 224 × 224 | `40.2 / 98.2 ms` |
+| 同版本文本编码器 | 搜索词及语义条件编码 | 52 token | `16.9 / 17.6 ms` |
+| YOLO26s FP16 | 定位人、车、宠物和物品 | 640 × 640 | `22.9 / 144.3 ms` |
+| InternVL3.5-1B 普通版 A16W8 | 任务解析、补属性及深度搜索 | 单图 448 × 448，256 视觉 token | 视觉问答 `2.11 / 2.21 s` |
 
-支持 **8 路视频、4 个自然语言告警任务**。历史满载测试采用 2 台实体摄像头和 6 路 RTSP 回放，4 个疑似送件任务，InternVL 使用 Flash 64 配置。约 61 分钟内 305 次 HTTP 查询均成功；整机 CPU 峰值 58%（八核归一化），服务内存峰值 3.38 GiB（含缓存），NPU 驱动内存峰值 1.93 GiB。普通版 256 配置另行补测 8 路加 4 任务，服务关联媒体 DMA 采样峰值 144 MiB。
+支持 **8 路视频、4 个自然语言告警任务**。历史满载测试采用 2 台实体摄像头和 6 路 RTSP 回放，4 个疑似送件任务，InternVL 使用 Flash 64 配置。约 61 分钟内 305 次 HTTP 查询均成功；整机 CPU 峰值 `58%`（八核归一化），服务内存峰值 `3.38 GiB`（含缓存），NPU 驱动内存峰值 `1.93 GiB`。普通版 256 配置另行补测 8 路加 4 任务，服务关联媒体 DMA 采样峰值 `144 MiB`。
 
-## 部署前核对板端版本
+## 已验证硬件基线与部署前核对
 
-**实测基线（2026-12-03）**：TopsFuture EA6530 / EM20-DK。首次部署或更换系统镜像后，请在目标板上核对下表。其他 SDK、固件组合的兼容性尚未验证，升级或降级后建议先用一路摄像头完成冒烟测试，再启用多路任务。
+**当前已验证硬件基线（2026-12-03）**：RISC-V 边缘 NPU 开发板（EA6530 / EM20-DK）。首次部署或更换系统镜像后，请在目标板上核对下表；其他 SDK、固件组合的兼容性尚未验证，升级或降级后建议先用一路摄像头完成冒烟测试，再启用多路任务。
 
 | 核对项 | 实测值 | 板端查询命令 |
 | --- | --- | --- |
 | 板端 SDK | TACO 2.0.0，已安装 `taco-sdk` 2.0.0 | `tps-version`、`dpkg-query -W taco-sdk` |
 | 固件镜像标识 | `tps-firmware-1.7.1` | `cat /etc/sdk_version` |
 | 已安装固件 Debian 包 | `tps-firmware` **1.7.0.c** | `dpkg-query -W tps-firmware` |
-| 系统 / 内核 / 架构 | Ubuntu 24.04 LTS，`6.6.0-tps` 构建 #2，riscv64 | `cat /etc/os-release`、`uname -srvmo` |
+| 系统 / 内核 / 架构 | Ubuntu 24.04 LTS，`6.6.0-tps` 构建 #2，`riscv64` | `cat /etc/os-release`、`uname -srvmo` |
 | 引导程序 | U-Boot 2020.01，构建于 2026-08-14 11:45:23 UTC | `tps-version` |
 | NPU 用户态库 | `libviplite-9200o` 2.0.0 | `dpkg-query -W libviplite-9200o` |
 | 媒体组件 | FFmpeg 4.3.2-2.0.0，OpenCV 4.5.4-2.0.0 | `tps-version` |
@@ -79,7 +108,7 @@ sha256sum /boot/firmware/kernel.itb /usr/local/lib/libacuityllm_rt.so
 
 ### 首次安装
 
-在上表所列 SDK 环境中，以 root 在板端执行以下命令。需要能访问 GitHub。代码目录必须为新目录，安装器会从 Releases 获取三个模型包、校验 SHA-256、安装开机服务并等待模型就绪。下载缓存默认保存在 `/var/cache/ea6530-vision-agent`，中断后可复用。
+在上表所列 SDK 环境中，以 root 在板端执行以下命令（需要能访问 GitHub）。代码目录必须为新目录，安装器会从 Releases 获取三个模型包、校验 SHA-256、安装开机服务并等待模型就绪。下载缓存默认保存在 `/var/cache/ea6530-vision-agent`，中断后可复用。
 
 ```bash
 set -e
@@ -87,7 +116,7 @@ set -o pipefail
 cd /opt
 mkdir ea6530-semantic-demo
 cd ea6530-semantic-demo
-curl -fLsS --retry 3 https://codeload.github.com/another-solution-lab/ea6530-vision-agent/tar.gz/refs/heads/main | tar xz --strip-components=1
+curl -fLsS --retry 3 https://codeload.github.com/another-solution-lab/edge-vision-desk/tar.gz/refs/heads/main | tar xz --strip-components=1
 bash install-board.sh
 ```
 
@@ -95,13 +124,13 @@ bash install-board.sh
 
 ### 手动运行
 
-需要配有 EA6530 NPU 和媒体运行时的 EM20-DK、Python 3、NumPy、Pillow，以及板端 FFmpeg、FFprobe。将源码放入开发板的 /opt/ea6530-semantic-demo，并从[本仓库 Releases](https://github.com/another-solution-lab/ea6530-vision-agent/releases) 下载下列板端转换包。
+需要配有 EA6530 NPU 和媒体运行时的 EM20-DK、Python 3、NumPy、Pillow，以及板端 FFmpeg、FFprobe。将源码放入开发板的 `/opt/ea6530-semantic-demo`，并从 [本仓库 Releases](https://github.com/another-solution-lab/edge-vision-desk/releases) 下载下列板端转换包：
 
 | 项目内目录 | 配套文件 |
 | --- | --- |
-| models/clip-d-extend-a16w8/ | 图像与文本 .nb、vocab.txt、CNCLIP.sha256、assets/semantic-anchors.npz |
-| models/detector/ | yolo26s_dense_float16.nb |
-| models/internvl35/current/ | 普通版 256 的 .alm、引擎配置、分词器及 internvl-image-rv64 可执行文件 |
+| `models/clip-d-extend-a16w8/` | 图像与文本 `.nb`、`vocab.txt`、`CNCLIP.sha256`、`assets/semantic-anchors.npz` |
+| `models/detector/` | `yolo26s_dense_float16.nb` |
+| `models/internvl35/current/` | 普通版 256 的 `.alm`、引擎配置、分词器及 `internvl-image-rv64` 可执行文件 |
 
 ```bash
 cd /opt/ea6530-semantic-demo
@@ -120,7 +149,14 @@ bash start.sh --host 0.0.0.0 --port 8765
 
 | 想了解什么 | 从哪里读 |
 | --- | --- |
-| 页面与 HTTP API | [web](web/)、[server.py](server.py) |
-| 视频与事件入库 | [video_pipeline.py](video_pipeline.py)、[motion_index.py](motion_index.py)、[event_store.py](event_store.py) |
-| 搜索及属性补充 | [structured_engine](structured_engine/)、[search_ranking.py](search_ranking.py)、[deep_query.py](deep_query.py) |
-| 自然语言怎样成为规则 | [internvl_agent.py](internvl_agent.py)、[task_harness.py](task_harness.py)、[live_rules.py](live_rules.py) |
+| 页面与 HTTP API | [`web`](web/)、[`server.py`](server.py) |
+| 视频与事件入库 | [`video_pipeline.py`](video_pipeline.py)、[`motion_index.py`](motion_index.py)、[`event_store.py`](event_store.py) |
+| 搜索及属性补充 | [`structured_engine`](structured_engine/)、[`search_ranking.py`](search_ranking.py)、[`deep_query.py`](deep_query.py) |
+| 自然语言怎样成为规则 | [`internvl_agent.py`](internvl_agent.py)、[`task_harness.py`](task_harness.py)、[`live_rules.py`](live_rules.py) |
+
+---
+
+<p align="center">
+  <sub><strong>世界不只有一种解法 · Beyond Default. Turn Sparks into Runnable Solutions.</strong></sub><br />
+  <sub>An open engineering lab backed by <strong>另一种解 (Another Solution)</strong> · Code IP belongs to respective creators.</sub>
+</p>

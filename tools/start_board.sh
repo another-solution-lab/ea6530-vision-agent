@@ -63,7 +63,7 @@ if [[ ${1:-} == --enable-only ]]; then
   exit 0
 fi
 port="$DEMO_BOARD_PORT"
-if [[ -r /opt/nvr-semantic-demo/data/private/camera.json && ! -e private/camera.json ]]; then
+if [[ ${EA_IMPORT_LEGACY_CAMERA:-1} == 1 && -r /opt/nvr-semantic-demo/data/private/camera.json && ! -e private/camera.json ]]; then
   install -d -m 700 private
   install -m 600 /opt/nvr-semantic-demo/data/private/camera.json private/camera.json
 fi

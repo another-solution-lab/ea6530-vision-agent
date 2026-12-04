@@ -1,4 +1,4 @@
-# EA6530 Vision Agent
+# EA6530 edge-vision-desk
 
 用一句话或一张参考图找回摄像头记录的事件，也可以告诉设备「门口有人停留 10 秒时提醒我」。视频、索引和 AI 推理都在 TopsFuture EA6530 开发板本地处理。
 
